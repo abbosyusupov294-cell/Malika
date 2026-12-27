@@ -1,49 +1,254 @@
+
 <!DOCTYPE html>
-
 <html lang="uz">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1">
-
 <title>Malika AI</title>
 
 <style>
+* { box-sizing: border-box; }
 
 body {
-
-  margin:0;
-
-  background:#171522;
-
-  color:white;
-
-  font-family:Arial;
-
-  text-align:center;
-
+  margin: 0;
+  background: #171522;
+  color: white;
+  font-family: Arial, sans-serif;
 }
 
 header {
-
-  padding:25px;
-
-  font-size:27px;
-
-color:#ff9fc9;
-
-  font-weight:bold;
-
+  text-align: center;
+  padding: 22px;
+  color: #ff9fc9;
+  font-size: 27px;
+  font-weight: bold;
 }
 
 .avatar {
+  width: 115px;
+  height: 115px;
+  margin: 15px auto;
+  border-radius: 50%;
+  background: linear-gradient(135deg,#ffb5d5,#a47aff);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 65px;
+  box-shadow: 0 0 35px #ff9fc955;
+}
 
-  width:150px;
+.status {
+  text-align: center;
+  color: #c8b6df;
+  font-size: 14px;
+  margin-bottom: 20px;
+}
 
-  height:150px;
+#chat {
+  height: 48vh;
+  overflow-y: auto;
+  padding: 15px;
+}
 
-  border-radius:50%;
+.message {
+  padding: 13px 16px;
+  border-radius: 18px;
+  margin: 10px 0;
+  max-width: 85%;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
 
-  background:linear-gradient(135deg
+.bot {
+  background: #302a43;
+  margin-right: auto;
+}
+
+.user {
+  background: #b75e9b;
+  margin-left: auto;
+}
+
+.controls {
+  position: fixed;
+  bottom: 20px;
+  left: 0;
+  right: 0;
+  padding: 15px;
+  background: #171522;
+}
+
+.inputrow {
+  display: flex;
+  gap: 8px;
+}
+
+input {
+  flex: 1;
+  min-width: 0;
+  padding: 15px;
+  border-radius: 25px;
+  border: 1px solid #645478;
+  background: #302a43;
+  color: white;
+  font-size: 16px;
+}
+
+button {
+  border: none;
+  border-radius: 25px;
+  padding: 13px 17px;
+  background: #e77db6;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+.voice {
+  display: block;
+  margin: 12px auto 0;
+  width: 100%;
+  background: #7855a9;
+}
+</style>
+</head>
+
+<body>
+
+<header>💕 MALIKA AI</header>
+
+<div class="avatar">👩🏻</div>
+<div class="status" id="status">
+Malika sizni kutmoqda ❤️
+</div>
+
+<div id="chat">
+  <div class="message bot">
+    Salom! Men Malikaman 😊
+    Siz bilan suhbatlashishga xursandman.
+    Ismingiz nima?
+  </div>
+</div>
+
+<div class="controls">
+  <div class="inputrow">
+    <input id="message" placeholder="Malikaga yozing...">
+    <button onclick="sendMessage()">➤</button>
+  </div>
+  <button class="voice" onclick="listen()">🎤 Gapirish</button>
+</div>
+
+<script>
+const chat = document.getElementById("chat");
+const statusText = document.getElementById("status");
+const input = document.getElementById("message");
+
+function addMessage(text, type) {
+  const div = document.createElement("div");
+  div.className = "message " + type;
+  div.textContent = text;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+
+function answer(text) {
+  const t = text.toLowerCase();
+  let reply = "Qiziq ekan 😊 Yana gapirib bering, sizni tinglayapman.";
+
+  if (t.includes("salom") || t.includes("assalom")) {
+    reply = "Salom! Qalaysiz? Sizni ko‘rib xursandman ❤️";
+  } else if (t.includes("ism")) {
+    reply = "Mening ismim Malika. Siz bilan tanishganimdan xursandman.";
+  } else if (t.includes("qalaysan") || t.includes("qalesan")) {
+    reply = "Yaxshiman, rahmat! O‘zingiz qalaysiz?";
+  } else if (t.includes("sev")) {
+    reply = "Voy, qanday yoqimli gaplar 😊";
+  } else if (t.includes("yaxshi")) {
+    reply = "Bundan juda xursandman! ❤️";
+  } else if (t.includes("xayr")) {
+    reply = "Xayr, yana suhbatlashamiz! O‘zingizni ehtiyot qiling.";
+  } else if (t.includes("ismim")) {
+    reply = "Chiroyli ism ekan! Tanishganimdan xursandman.";
+  }
+
+  return reply;
+}
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+
+  speechSynthesis.cancel();
+
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = "uz-UZ";
+  speech.rate = 0.92;
+  speech.pitch = 1.12;
+
+  const voices = speechSynthesis.getVoices();
+  const female = voices.find(v =>
+    /female|zira|samantha|google.*uz/i.test(v.name)
+  );
+
+  if (female) speech.voice = female;
+
+  speechSynthesis.speak(speech);
+}
+
+function sendMessage() {
+  const text = input.value.trim();
+  if (!text) return;
+
+  addMessage(text, "user");
+  input.value = "";
+
+  statusText.textContent = "Malika javob bermoqda...";
+
+  setTimeout(() => {
+    const reply = answer(text);
+    addMessage(reply, "bot");
+    speak(reply);
+    statusText.textContent = "Malika sizni tinglamoqda ❤️";
+  }, 700);
+}
+
+input.addEventListener("keydown", e => {
+  if (e.key === "Enter") sendMessage();
+});
+
+function listen() {
+  const SpeechRecognition =
+    window.SpeechRecognition ||
+    window.webkitSpeechRecognition;
+
+  if (!SpeechRecognition) {
+    alert("Bu brauzerda ovozli tanish funksiyasi ishlamayapti. Safari sozlamalarini tekshiring yoki boshqa brauzerda sinang.");
+    return;
+  }
+
+  const recognition = new SpeechRecognition();
+  recognition.lang = "uz-UZ";
+  recognition.interimResults = false;
+
+  statusText.textContent = "Sizni tinglayapman... 🎤";
+
+  recognition.onresult = event => {
+    input.value = event.results[0][0].transcript;
+    sendMessage();
+  };
+
+  recognition.onerror = () => {
+    statusText.textContent = "Mikrofonni qayta sinab ko‘ring.";
+  };
+
+  recognition.onend = () => {
+    if (statusText.textContent.includes("tinglayapman")) {
+      statusText.textContent = "Malika sizni kutmoqda ❤️";
+    }
+  };
+
+  recognition.start();
+}
+</script>
+
+</body>
+</html>
